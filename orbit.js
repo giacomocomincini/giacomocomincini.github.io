@@ -4,7 +4,10 @@ for (const panel of document.querySelectorAll('[data-orbit]')) {
     if (!responsiveMotion.matches) return;
     panel.classList.add("tracking");
     const bounds = panel.getBoundingClientRect();
-    panel.style.setProperty('--ox', ((event.clientX - bounds.left) / bounds.width - .5) * 96 + 'px');
+    const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    const travel = panel.dataset.orbit === 'about' ? Math.max(0, bounds.width * .96 - 205) : 96;
+    const offset = panel.dataset.orbit === 'about' ? x * travel : (x - .5) * travel;
+    panel.style.setProperty('--ox', offset + 'px');
     panel.style.setProperty('--oy', ((event.clientY - bounds.top) / bounds.height - .5) * 56 + 'px');
   });
   function settle(){
