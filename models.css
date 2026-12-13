@@ -71,3 +71,25 @@
 .scholar-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .scholar-links a,.scholar-links #publications-end{display:inline-flex;align-items:center;margin:0;padding:8px 16px;color:var(--accent);border:1px solid currentColor;border-radius:6px 0;font-size:14px;text-decoration:none}
 .scholar-links a:is(:hover,:focus-visible){background:#f2e4da}
+
+/* Homepage refinements: disclosure, editorial spacing and balanced research topics. */
+#cv .cv-disclosure{width:100%}
+#cv .cv-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:18px;list-style:none;cursor:pointer;margin:0;padding:12px 0;color:var(--navy)}
+#cv .cv-disclosure>summary::-webkit-details-marker{display:none}
+#cv .cv-disclosure>summary h2{margin:0}
+#cv .cv-disclosure>summary::after{content:"";width:13px;height:13px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 9px 7px 0;transition:transform .22s ease}
+#cv .cv-disclosure[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+#cv .cv-disclosure>summary:is(:hover,:focus-visible){color:var(--accent)}
+#cv .cv-disclosure>summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+#cv .cv-content{padding-top:16px}
+[data-model=b] .citations{gap:clamp(22px,3vw,38px) clamp(36px,5vw,72px);align-items:stretch}
+[data-model=b] .citations article{min-width:0;overflow-wrap:anywhere}
+[data-model=b] .citations article:not(:first-child){padding:clamp(16px,2vw,28px) 0 14px}
+#publications .scholar-links{margin-top:26px}
+#about::before{left:2%;top:16%}
+#about .topic-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:18px}
+#about .topic-mosaic li{display:grid;place-items:center;min-width:0;min-height:56px;padding:10px 12px;overflow-wrap:anywhere}
+@media(max-width:900px){#about .topic-mosaic{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){[data-model=b] .citations{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}[data-model=b] .citations article:first-child{grid-row:auto}[data-model=b] .citations article:not(:first-child){padding:18px 0 8px}}
+@media(max-width:380px){#about .topic-mosaic{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#cv .cv-disclosure>summary::after{transition:none}}
