@@ -152,3 +152,10 @@ html{scroll-padding-top:var(--header-offset,100px)}
  @media(prefers-reduced-motion:no-preference){main{animation:page-arrival 220ms ease-out}}
 }
 @keyframes page-arrival{from{opacity:.86}to{opacity:1}}
+.hero .hero-main{align-self:stretch;align-content:center;overflow:clip}
+.hero-main:after{border:0;backdrop-filter:none;box-shadow:inset 0 0 18px #ffffff15;background:radial-gradient(ellipse at 21% 18%,#ffffff24,transparent 62%),linear-gradient(126deg,#ffffff12,transparent 58%,#ffffff21)}
+.hero:before{border:0}
+.seals b.pavia-seal img.org-mark{width:76%;height:76%;object-fit:contain;filter:none}
+.globe .earth-popup{padding:13px 30px 13px 15px;line-height:1.4}
+.earth-popup strong{display:block;font-size:1rem;font-weight:700}
+.earth-popup strong+p{margin:4px 0 0;font-size:.91rem;line-height:1.45}
