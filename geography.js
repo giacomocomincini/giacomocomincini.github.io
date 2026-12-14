@@ -2,16 +2,17 @@ const globeLand={"type":"GeometryCollection","geometries":[{"type":"Polygon","co
 function drawGeography(section){
  if(!section)return;
  const doc=section.ownerDocument, win=doc.defaultView;
- section.querySelector('.geo-view')?.remove();
+ section.querySelector('.geo-view')?.remove();section.querySelector('.earth-key')?.remove();
  const places=JSON.parse(section.dataset.places).filter(p=>!p.hidden),cats=JSON.parse(section.dataset.categories);
  const make=(tag,cls)=>Object.assign(doc.createElement(tag),{className:cls});
  const root=make('div','geo-view globe'),canvas=make('canvas','earth'),popup=make('div','earth-popup');
+ const legend=make('div','earth-key');for(const category of cats){const item=make('span',category.shape),dot=make('i','');dot.style.setProperty('--ink',category.color);item.append(dot,category.name);legend.append(item)}section.append(legend);
  section.append(root);root.append(canvas,popup);popup.hidden=true;
  const language=doc.documentElement.lang,words=({it:['Pausa','Ruota','Chiudi'],eo:['Paŭzigi','Rotacii','Fermi'],ja:['一時停止','回転','閉じる']})[language]||['Pause','Rotate','Close'];
  let lon=65,lat=58,zoom=1,active=null,turn=!win.matchMedia('(prefers-reduced-motion:reduce)').matches,visible=false,frame=0,last=0;
  const projection=d3.geoOrthographic().clipAngle(90),grid=d3.geoGraticule().step([30,30])(),ctx=canvas.getContext('2d'),path=d3.geoPath(projection,ctx);
  const points=places.map(place=>{
-  const category=cats[place.category]||{},button=make('button','earth-pin '+(category.shape||'circle'));button.setAttribute('aria-label',place.name);button.title=place.name;button.style.setProperty('--ink',category.color);button.style.setProperty('--size',(category.size||10)+'px');root.append(button);
+  const category=cats[place.category]||{},button=make('button','earth-pin '+(category.shape||'circle'));button.setAttribute('aria-label',place.name);button.title=[place.name,place.description].filter(Boolean).join(' – ');button.style.setProperty('--ink',category.color);button.style.setProperty('--size',(category.size||10)+'px');root.append(button);
   button.onclick=()=>{active=place;popup.replaceChildren();const close=make('button','dismiss');close.textContent='×';close.setAttribute('aria-label',words[2]);close.onclick=()=>{active=null;popup.hidden=true;button.focus();schedule()};popup.append(close);
    const h=make('strong','');h.textContent=place.name;popup.append(h);if(place.description){const description=make("p","");description.textContent=place.description;popup.append(description)}if(!place.activities?.length){const label=make('p','');label.textContent=category.name||'';popup.append(label)}
    for(const a of place.activities||[]){for(const key of ['description','institution','date'])if(a[key]){const p=make('p','');p.textContent=a[key];popup.append(p)}
@@ -22,8 +23,23 @@ function drawGeography(section){
  });
  const controls=make('div','earth-tools');root.append(controls);
  function tool(label,fn){const b=make('button','');b.textContent=label;b.onclick=fn;controls.append(b);return b}
- function magnify(k){zoom=Math.max(.8,Math.min(8,zoom*k));draw()}
- tool('−',()=>magnify(.8));tool('+',()=>magnify(1.25));const play=tool(words[turn?0:1],()=>{turn=!turn;play.textContent=words[turn?0:1];schedule()});
+ let zoomFrame=0,zoomTarget=zoom;
+ function buttonZoom(factor){
+  win.cancelAnimationFrame(zoomFrame);
+  const start=zoom,time=win.performance.now();
+  zoomTarget=Math.min(8,Math.max(.8,zoomTarget*factor));
+  if(win.matchMedia('(prefers-reduced-motion:reduce)').matches){zoom=zoomTarget;draw();return}
+  function animate(now){
+   if(!root.isConnected)return;
+   const progress=Math.min(1,(now-time)/420);
+   zoom=start+(zoomTarget-start)*progress*progress*(3-2*progress);
+   draw();
+   if(progress<1)zoomFrame=win.requestAnimationFrame(animate);
+  }
+  zoomFrame=win.requestAnimationFrame(animate)
+ }
+ function magnify(k){win.cancelAnimationFrame(zoomFrame);zoomTarget=zoom=Math.max(.8,Math.min(8,zoom*k));draw()}
+ tool('−',()=>buttonZoom(.8));tool('+',()=>buttonZoom(1.25));const play=tool(words[turn?0:1],()=>{turn=!turn;play.textContent=words[turn?0:1];schedule()});
  let width,height,scale;
  let cursor=null;
  canvas.addEventListener('pointermove',e=>{const box=canvas.getBoundingClientRect();cursor=[e.clientX-box.left,e.clientY-box.top];if(!turn)draw()});
