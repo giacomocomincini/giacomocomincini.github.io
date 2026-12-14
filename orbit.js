@@ -45,3 +45,16 @@ for(const section of document.querySelectorAll('.lf-list')){
  const count=Number(section.dataset.limit||3);
  [...section.children].forEach((item,i)=>item.hidden=i>=count);
 }
+
+const siteHeader=document.querySelector('body>header');
+if(siteHeader){
+ const updateOffset=()=>document.documentElement.style.setProperty('--header-offset',Math.ceil(siteHeader.getBoundingClientRect().height+8)+'px');
+ updateOffset();new ResizeObserver(updateOffset).observe(siteHeader);
+ const anchors=[...document.querySelectorAll('main [id]')].filter(el=>el.offsetWidth&&el.offsetHeight);
+ document.querySelector('.languages')?.addEventListener('click',event=>{
+  const link=event.target.closest('a');if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const edge=siteHeader.offsetHeight+36;
+  const current=anchors.filter(el=>el.getBoundingClientRect().top<=edge&&el.getBoundingClientRect().bottom>edge).at(-1);
+  const url=new URL(link.href);url.hash=current?.id||'';link.href=url.href;
+ });
+}

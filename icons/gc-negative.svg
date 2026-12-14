@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>GC</title>
+  
+  
+  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="square">
+    <path d="M28 23c-3-4-8-5-12-3-5 2-8 7-8 13s3 12 9 13c5 1 9-1 12-4V32h-9"/>
+    <path d="M55 22c-3-3-8-4-12-2-5 2-8 7-8 13s3 11 8 13c4 2 9 0 12-3"/>
+  </g>
+</svg>
