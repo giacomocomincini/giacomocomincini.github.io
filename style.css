@@ -55,3 +55,5 @@ header{background:rgba(251,250,247,.92);backdrop-filter:blur(16px)}
 #works{gap:6px}#works>a{display:block;padding:12px 18px;border-radius:10px 0}#works strong{font-size:clamp(17px,1.6vw,22px);line-height:1.25}
 #publications-end{display:inline-block;padding:8px 16px;border:1px solid currentColor;border-radius:6px 0;font-size:14px;text-decoration:none}
 @media(max-width:620px){#affiliations .tiles-grid>a{grid-template-columns:4rem 1fr;gap:2px 10px}#affiliations .tiles-grid b{grid-row:1/span 2}#affiliations .tiles-grid .role{grid-column:2}}
+
+img{max-width:100%} @media(max-width:680px){[data-offset-x],[data-offset-y]{translate:none!important}}
