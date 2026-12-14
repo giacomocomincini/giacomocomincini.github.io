@@ -161,18 +161,6 @@ html{scroll-padding-top:var(--header-offset,100px)}
 .earth-popup strong+p{margin:4px 0 0;font-size:.91rem;line-height:1.45}
 
 /* Shared interaction styles for the public pages and studio preview. */
-@media (min-width:741px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
- .hero-aside:hover::after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(112deg,transparent 46%,rgb(255 255 255 / 5%) 48%,rgb(255 255 255 / 20%) 50%,rgb(255 255 255 / 5%) 52%,transparent 54%) center / 100% 100% no-repeat;
-  animation:portrait-reflection 1s ease-in-out both;
- }
-}
-@keyframes portrait-reflection{
- from{transform:translateX(-100%);opacity:0}
- 18%,82%{opacity:1}
- to{transform:translateX(100%);opacity:0}
-}
 @media (max-width:740px){
  header nav{justify-content:center;flex-wrap:wrap}
  .hero .hero-aside{height:auto}
