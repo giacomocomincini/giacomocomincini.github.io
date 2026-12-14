@@ -14,11 +14,8 @@ function drawGeography(section){
  const points=places.map(place=>{
   const category=cats[place.category]||{},button=make('button','earth-pin '+(category.shape||'circle'));button.setAttribute('aria-label',place.name);button.title=[place.name,place.description].filter(Boolean).join(' – ');button.style.setProperty('--ink',category.color);button.style.setProperty('--size',(category.size||10)+'px');root.append(button);
   button.onclick=()=>{active=place;popup.replaceChildren();const close=make('button','dismiss');close.textContent='×';close.setAttribute('aria-label',words[2]);close.onclick=()=>{active=null;popup.hidden=true;button.focus();schedule()};popup.append(close);
-   const h=make('strong','');h.textContent=place.name;popup.append(h);if(place.description){const description=make("p","");description.textContent=place.description;popup.append(description)}if(!place.activities?.length){const label=make('p','');label.textContent=category.name||'';popup.append(label)}
-   for(const a of place.activities||[]){for(const key of ['description','institution','date'])if(a[key]){const p=make('p','');p.textContent=a[key];popup.append(p)}
-    if(/^https?:\/\//i.test(a.url)){const link=make('a','');link.href=a.url;link.textContent=a.url;popup.append(link)}
-    if(/^(https?:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(a.photo)){const img=make('img','');img.src=a.photo;img.alt='';popup.append(img)}
-   }popup.hidden=false;draw();close.focus({preventScroll:true})};
+   const h=make('strong','');h.textContent=place.name;popup.append(h);if(place.description){const description=make("p","");description.textContent=place.description;popup.append(description)}
+   popup.hidden=false;draw();close.focus({preventScroll:true})};
   return {place,button};
  });
  const controls=make('div','earth-tools');root.append(controls);
@@ -91,7 +88,7 @@ function configureHero(doc){
   const max=Math.min(.78,n('max',56)/100)*w,min=Math.min(max,w*n('min',15)/100);
   const width=manual?Math.min(max,Math.max(min,w*n('width',46)/100)):Math.min(max,Math.max(min,h*ratio));
   hero.style.setProperty('--image-width',width+'px');hero.style.setProperty('--picture-height',(crop?h:width/ratio)+'px');
-  text.style.textAlign=hero.dataset.horizontal||'left';text.style.alignSelf=hero.dataset.vertical||'center';
+  text.style.textAlign=hero.dataset.horizontal||'left';text.style.alignContent=hero.dataset.vertical||'center';
   photo.style.objectPosition=n('x',50)+'% '+n('y',50)+'%';photo.style.objectFit=crop?'cover':'contain';photo.style.transform='scale('+Math.max(.1,n('zoom',100)/100)+')';
   text.dataset.travel=n('travel',90);text.style.setProperty('--return-time',n('speed',1600)+'ms');
  };
