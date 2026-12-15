@@ -129,8 +129,21 @@
 .globe{isolation:isolate;clip-path:inset(0 round 32px 5px);border:1px solid #c9d3d680;background-clip:padding-box}
 .gateway-row{align-items:stretch;grid-auto-rows:1fr}.gateway-row>a.gateway{box-sizing:border-box;display:grid;place-items:center;align-self:stretch;margin:0;height:100%;padding:1rem;border:0;border-radius:25px 5px;text-align:center;line-height:1.15}.gateway-row>a.gateway span{margin:0;align-self:center}
 #about.glass-panel,#affiliations.glass-panel{position:relative;isolation:isolate;overflow:hidden}
-#about.glass-panel:after,#affiliations.glass-panel:after{content:'';position:absolute;pointer-events:none;z-index:-1;width:43%;height:190%;top:-72%;right:-2%;border:1px solid #ffffff74;border-radius:48% 52% 65% 35%;background:linear-gradient(135deg,#ffffff30,transparent 62%,#b08b7820);box-shadow:inset 2px 0 12px #ffffff3b;transform:rotate(23deg)}
-#affiliations.glass-panel:after{right:auto;left:-6%;top:-48%;transform:rotate(-28deg)}
+#about.glass-panel:after,#affiliations.glass-panel:after{
+ content:'';position:absolute;pointer-events:none;z-index:-1;
+ width:43%;height:190%;top:-72%;right:-2%;border:1px solid #ffffff74;
+ border-radius:48% 52% 65% 35%;background:linear-gradient(135deg,#ffffff30,transparent 62%,#b08b7820);
+ box-shadow:inset 2px 0 12px #ffffff3b;transform:rotate(var(--glass-angle,23deg));
+}
+#affiliations.glass-panel:after{right:auto;left:-6%;top:-48%;--glass-angle:-28deg;--glass-cycle:31s;--glass-phase:-12s}
+@media(prefers-reduced-motion:no-preference){
+ :is(#about,#affiliations).glass-panel::after{
+  animation:hero-glass-drift var(--glass-cycle,25s) ease-in-out var(--glass-phase,-5s) infinite;
+  transform:translate(var(--ox,0px),var(--oy,0px)) rotate(var(--glass-angle,23deg));
+  transition:transform 2.2s cubic-bezier(.25,.55,.25,1);
+ }
+ :is(#about,#affiliations).glass-panel.tracking::after{transition-duration:.35s}
+}
 .gateway-row>:is(#publications,#literatura-foiro).gateway{display:flex;align-items:center;justify-content:center;padding:1rem;text-align:center}
 
 .seals .pavia-seal img.org-mark{filter:brightness(0) invert(1);width:80%;height:80%}

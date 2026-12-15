@@ -1,7 +1,7 @@
 const responsiveMotion = matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)');
-for (const panel of document.querySelectorAll('[data-orbit]')) {
+for (const panel of document.querySelectorAll('[data-orbit], #about.glass-panel, #affiliations.glass-panel')) {
   panel.addEventListener('pointermove', event => {
-    if (!responsiveMotion.matches) return;
+    if (!responsiveMotion.matches || (event.pointerType === 'touch' && panel.classList.contains('glass-panel'))) return;
     panel.classList.add("tracking");
     const bounds = panel.getBoundingClientRect();
     if(panel.classList.contains('hero-main'))panel.parentElement.style.setProperty('--dx',((event.clientX-bounds.left)/bounds.width-.5)*Number(panel.dataset.travel||90)+'px');
