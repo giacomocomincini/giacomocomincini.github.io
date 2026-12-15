@@ -86,9 +86,11 @@ function enableSectionRoutes() {
   else window.scrollTo({top:0, behavior});
  }
  function restore() {
+  const legacyTarget = document.getElementById(location.hash.slice(1));
   const old = [...sections].find(([, el]) => '#' + el.id === location.hash);
   const slug = old?.[0] || location.pathname.slice(prefix.length).replace(/\/$/, '');
   go(sections.has(slug) ? slug : '', 'replaceState', 'instant');
+  if (legacyTarget && !old) legacyTarget.scrollIntoView({behavior:'instant'});
  }
  document.addEventListener('click', event => {
   const a = event.target.closest('header nav a, header .brand');
