@@ -50,11 +50,84 @@ const siteHeader=document.querySelector('body>header');
 if(siteHeader){
  const updateOffset=()=>document.documentElement.style.setProperty('--header-offset',Math.ceil(siteHeader.getBoundingClientRect().height+8)+'px');
  updateOffset();new ResizeObserver(updateOffset).observe(siteHeader);
- const anchors=[...document.querySelectorAll('main [id]')].filter(el=>el.offsetWidth&&el.offsetHeight);
- document.querySelector('.languages')?.addEventListener('click',event=>{
-  const link=event.target.closest('a');if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const edge=siteHeader.offsetHeight+36;
-  const current=anchors.filter(el=>el.getBoundingClientRect().top<=edge&&el.getBoundingClientRect().bottom>edge).at(-1);
-  const url=new URL(link.href);url.hash=current?.id||'';link.href=url.href;
- });
 }
+
+function enableSectionRoutes() {
+ const prefix = document.documentElement.lang === 'en' ? '/' : '/' + document.documentElement.lang + '/';
+ const links = [...document.querySelectorAll('header nav a')];
+ const ids = {scholarship:'publications', literature:'literatura-foiro', curriculum:'cv'};
+ const sections = new Map(links.map(link => {
+  const slug = new URL(link.href).pathname.split('/').filter(Boolean).pop();
+  return [slug, document.getElementById(ids[slug] || slug)];
+ }));
+ if (![...sections.values()].every(Boolean)) return; // Privacy is its own document.
+ const path = slug => prefix + (slug ? slug + '/' : '');
+ const languageLinks = [...document.querySelectorAll('.languages a')];
+ let active, pinned = false, frame;
+ function select(slug, method) {
+  if (location.pathname !== path(slug) || location.hash) {
+   history[method](null, '', path(slug) + location.search);
+  }
+  active = slug;
+  for (const link of languageLinks) {
+   const lang = link.hreflang;
+   link.href = (lang === 'en' ? '/' : '/' + lang + '/') + (slug ? slug + '/' : '');
+  }
+ }
+ // Keep an explicit destination through layout shifts and long smooth scrolls.
+ // The next user scroll gesture hands URL tracking back to the viewport.
+ const resumeTracking = () => { pinned = false; };
+ window.addEventListener('wheel', resumeTracking, {passive:true});
+ window.addEventListener('touchmove', resumeTracking, {passive:true});
+ window.addEventListener('pointerdown', event => {
+  if (event.button === 1 || event.clientX >= document.documentElement.clientWidth - 1) resumeTracking();
+ });
+ window.addEventListener('keydown', event => {
+  if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) resumeTracking();
+ });
+ function go(slug, method, behavior) {
+  select(slug, method);
+  pinned = true;
+  if (slug) sections.get(slug).scrollIntoView({behavior, block:'start'});
+  else window.scrollTo({top:0, behavior});
+ }
+ function restore() {
+  const legacyTarget = document.getElementById(location.hash.slice(1));
+  const old = [...sections].find(([, el]) => '#' + el.id === location.hash);
+  const slug = old?.[0] || location.pathname.slice(prefix.length).replace(/\/$/, '');
+  go(sections.has(slug) ? slug : '', 'replaceState', 'instant');
+  if (legacyTarget && !old) legacyTarget.scrollIntoView({behavior:'instant'});
+ }
+ document.addEventListener('click', event => {
+  const a = event.target.closest('header nav a, header .brand');
+  if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const slug = a.classList.contains('brand') ? '' : new URL(a.href).pathname.split('/').filter(Boolean).pop();
+  go(slug, 'pushState', matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth');
+ });
+ history.scrollRestoration = 'manual';
+ window.addEventListener('popstate', restore);
+ window.addEventListener('hashchange', restore);
+ function track() {
+  frame = 0;
+  if (pinned) return;
+  const edge = siteHeader.offsetHeight + 36;
+  let current = '', lastTop = -Infinity;
+  for (const [slug, el] of sections) {
+   const top = el.getBoundingClientRect().top;
+   if (top > edge) continue;
+   // The two editorial links share a row. Retain an explicit literature selection.
+   if (Math.abs(top - lastTop) > 1 || active === slug) current = slug;
+   lastTop = top;
+  }
+  if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = 'contact';
+  if (current !== active) select(current, 'replaceState');
+ }
+ window.addEventListener('scroll', () => {
+  if (!pinned && !frame) frame = requestAnimationFrame(track);
+ }, {passive:true});
+ // Later scripts size the portrait and build the globe before positioning deep links.
+ if (document.readyState === 'complete') restore();
+ else window.addEventListener('load', restore, {once:true});
+}
+enableSectionRoutes();
