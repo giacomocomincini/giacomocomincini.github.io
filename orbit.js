@@ -63,7 +63,7 @@ function enableSectionRoutes() {
  if (![...sections.values()].every(Boolean)) return; // Privacy is its own document.
  const path = slug => prefix + (slug ? slug + '/' : '');
  const languageLinks = [...document.querySelectorAll('.languages a')];
- let active, pinned = false, timer, frame;
+ let active, pinned = false, frame;
  function select(slug, method) {
   if (location.pathname !== path(slug) || location.hash) {
    history[method](null, '', path(slug) + location.search);
@@ -74,14 +74,20 @@ function enableSectionRoutes() {
    link.href = (lang === 'en' ? '/' : '/' + lang + '/') + (slug ? slug + '/' : '');
   }
  }
- function unlockSoon() {
-  clearTimeout(timer);
-  timer = setTimeout(() => { pinned = false; }, 180);
- }
+ // Keep an explicit destination through layout shifts and long smooth scrolls.
+ // The next user scroll gesture hands URL tracking back to the viewport.
+ const resumeTracking = () => { pinned = false; };
+ window.addEventListener('wheel', resumeTracking, {passive:true});
+ window.addEventListener('touchmove', resumeTracking, {passive:true});
+ window.addEventListener('pointerdown', event => {
+  if (event.button === 1 || event.clientX >= document.documentElement.clientWidth - 1) resumeTracking();
+ });
+ window.addEventListener('keydown', event => {
+  if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key)) resumeTracking();
+ });
  function go(slug, method, behavior) {
   select(slug, method);
   pinned = true;
-  unlockSoon();
   if (slug) sections.get(slug).scrollIntoView({behavior, block:'start'});
   else window.scrollTo({top:0, behavior});
  }
@@ -118,8 +124,7 @@ function enableSectionRoutes() {
   if (current !== active) select(current, 'replaceState');
  }
  window.addEventListener('scroll', () => {
-  if (pinned) unlockSoon();
-  else if (!frame) frame = requestAnimationFrame(track);
+  if (!pinned && !frame) frame = requestAnimationFrame(track);
  }, {passive:true});
  // Later scripts size the portrait and build the globe before positioning deep links.
  if (document.readyState === 'complete') restore();
